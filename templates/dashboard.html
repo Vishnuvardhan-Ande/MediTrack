@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Your cabinet · MediTrack{% endblock %}
+{% block body %}
+<main class="dashboard-wrap">
+  <section class="dashboard-heading">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-mark"></span> YOUR PRIVATE CABINET</p>
+      <h1>A clear view of<br><em>what you keep.</em></h1>
+      <p class="lead-copy">Every entry stays yours. Read a package, check the details, and save only what you’ve confirmed.</p>
+    </div>
+    <div class="signed-in-note"><span class="signed-dot"></span><span>Signed in as<br><strong>{{ current_user.email }}</strong></span></div>
+  </section>
+
+  <section class="stat-strip" aria-label="Cabinet summary">
+    <article class="stat-card"><span>IN YOUR CABINET</span><strong>{{ counts.all }}</strong><small>verified records</small></article>
+    <article class="stat-card stat-warm"><span>EXPIRING SOON</span><strong>{{ counts.expiring }}</strong><small>within 30 days</small></article>
+    <article class="stat-card stat-muted"><span>PAST EXPIRY</span><strong>{{ counts.expired }}</strong><small>check before use</small></article>
+  </section>
+
+  <section class="capture-panel" aria-labelledby="capture-title">
+    <div class="capture-copy">
+      <span class="section-kicker">ADD TO YOUR CABINET</span>
+      <h2 id="capture-title">Start with the package.</h2>
+      <p>Choose one or more clear photos of the label. Google Gemini will suggest the visible details; you’ll review every field before anything is saved.</p>
+      <ul class="capture-points"><li>JPG, JPEG, or PNG</li><li>Up to 10 photos at a time</li><li>8 MB maximum per photo</li></ul>
+    </div>
+    <div class="capture-action">
+      <label class="file-picker" for="medicine-images"><span class="camera-mark" aria-hidden="true">＋</span><span><strong>Choose package photos</strong><small>Or take a clear photo with your device</small></span></label>
+      <input id="medicine-images" class="visually-hidden" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple>
+      <div id="selected-files" class="selected-files" aria-live="polite"></div>
+      <button id="read-labels" class="button button-primary" type="button" disabled>Extract with AI <span aria-hidden="true">↗</span></button>
+      <p class="small-note">When you choose Extract with AI, package photos are sent to Google Gemini for processing. MediTrack saves the original to private Storage only after you confirm and save.</p>
+    </div>
+  </section>
+  <div id="upload-message" class="upload-message" role="status" aria-live="polite"></div>
+  <section id="review-results" class="review-results" aria-live="polite"></section>
+  <button id="refresh-cabinet" class="button button-secondary is-hidden" type="button">Refresh cabinet</button>
+
+  <section class="cabinet-section" aria-labelledby="cabinet-title">
+    <div class="section-title-row">
+      <div><span class="section-kicker">THE RECORDS YOU’VE CHECKED</span><h2 id="cabinet-title">Your cabinet <span class="count-bubble">{{ counts.all }}</span></h2></div>
+      <form class="search-form" action="{{ url_for('web.dashboard') }}" method="get" role="search">
+        <label class="visually-hidden" for="cabinet-search">Search medicines</label>
+        <input id="cabinet-search" name="q" type="search" value="{{ q }}" placeholder="Search name, batch, date…">
+        <button type="submit" aria-label="Search">⌕</button>
+      </form>
+    </div>
+    {% if medicines %}
+      <div class="medicine-list">
+      {% for medicine in medicines %}
+        <article class="medicine-row">
+          <a class="medicine-photo" href="{{ url_for('web.medicine_detail', medicine_id=medicine.id) }}" aria-label="View {{ medicine.name }}">
+            {% if medicine.image_url %}<img src="{{ medicine.image_url }}" alt="Original package for {{ medicine.name }}" loading="lazy">{% else %}<span class="photo-unavailable">Package photo unavailable</span>{% endif %}
+          </a>
+          <div class="medicine-main">
+            <span class="section-kicker">{{ medicine.name[:1]|upper }} · VERIFIED RECORD</span>
+            <h3><a href="{{ url_for('web.medicine_detail', medicine_id=medicine.id) }}">{{ medicine.name }}</a></h3>
+            <p>EXP <strong>{{ medicine.expiry_date }}</strong>{% if medicine.batch_number %}<span class="field-separator">·</span> Batch {{ medicine.batch_number }}{% endif %}</p>
+          </div>
+          <div class="medicine-status"><span class="status-pill status-{{ medicine.status }}">{% if medicine.status == 'expired' %}Expired{% elif medicine.status == 'expiring' %}Expiring Soon{% elif medicine.status == 'safe' %}Safe{% else %}Date unavailable{% endif %}</span><a class="text-link" href="{{ url_for('web.medicine_detail', medicine_id=medicine.id) }}">View record <span aria-hidden="true">→</span></a></div>
+        </article>
+      {% endfor %}
+      </div>
+    {% elif q %}
+      <div class="empty-state"><div class="empty-stamp">⌕</div><h3>No matching notes.</h3><p>Try another name, batch number, or date.</p><a class="text-link" href="{{ url_for('web.dashboard') }}">Clear search</a></div>
+    {% else %}
+      <div class="empty-state"><div class="empty-stamp">M.</div><h3>Your first note starts here.</h3><p>Choose a package photo above. Your cabinet will stay empty until you confirm the details yourself.</p></div>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

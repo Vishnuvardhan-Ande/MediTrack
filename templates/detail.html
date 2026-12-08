@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ medicine.name }} · MediTrack{% endblock %}
+{% block body %}
+<main class="content-page">
+  <a class="back-link" href="{{ url_for('web.dashboard') }}">← Back to your cabinet</a>
+  <div class="detail-layout">
+    <section class="detail-photo-frame">
+      {% if medicine.image_url %}<img src="{{ medicine.image_url }}" alt="Original medicine package for {{ medicine.name }}">{% else %}<div class="photo-unavailable">Package photo unavailable</div>{% endif %}
+      <span class="photo-caption">ORIGINAL PACKAGE IMAGE</span>
+    </section>
+    <section class="detail-copy">
+      <p class="eyebrow"><span class="eyebrow-mark"></span> VERIFIED CABINET NOTE</p>
+      <h1>{{ medicine.name }}</h1>
+      <span class="status-pill status-{{ medicine.status }}">{% if medicine.status == 'expired' %}Expired{% elif medicine.status == 'expiring' %}Expiring Soon{% else %}Safe{% endif %}</span>
+      <dl class="detail-fields">
+        <div><dt>Expiry date</dt><dd>{{ medicine.expiry_date }}</dd></div>
+        {% if medicine.manufacturing_date %}<div><dt>Manufacturing date</dt><dd>{{ medicine.manufacturing_date }}</dd></div>{% endif %}
+        {% if medicine.batch_number %}<div><dt>Batch number</dt><dd>{{ medicine.batch_number }}</dd></div>{% endif %}
+      </dl>
+      <p class="verification-stamp">✓ Information confirmed against physical packaging</p>
+      <div class="detail-actions"><a class="button button-primary" href="{{ url_for('web.medicine_edit', medicine_id=medicine.id) }}">Edit information <span aria-hidden="true">↗</span></a>
+        <form action="{{ url_for('web.medicine_delete', medicine_id=medicine.id) }}" method="post" data-confirm-delete>
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button class="button button-danger-outline" type="submit">Remove from cabinet</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}

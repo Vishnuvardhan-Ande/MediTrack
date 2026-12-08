@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ medicine.name }} · MediTrack{% endblock %}
+{% block body %}
+<main class="content-page narrow-page">
+  <a class="back-link" href="{{ url_for('web.medicine_detail', medicine_id=medicine.id) }}">← Back to medicine note</a>
+  <p class="eyebrow"><span class="eyebrow-mark"></span> CHECK THE PRINTED DETAILS</p>
+  <h1 class="page-title">Edit this <em>cabinet note.</em></h1>
+  <div class="verification-banner">Please verify whether the extracted medicine information and expiry date match the information printed on your physical medicine packaging.</div>
+  <form class="record-edit-form" action="{{ url_for('web.medicine_edit', medicine_id=medicine.id) }}" method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <div class="edit-image-row">{% if medicine.image_path %}<span class="small-note">The original private package photo remains attached to this record.</span>{% endif %}</div>
+    <label for="edit-name">Medicine name <span class="required-mark">*</span></label>
+    <input id="edit-name" name="name" type="text" maxlength="160" value="{{ medicine.name }}" required>
+    <label for="edit-expiry">Expiry date <span class="required-mark">*</span></label>
+    <input id="edit-expiry" name="expiry_date" type="text" value="{{ medicine.expiry_date }}" placeholder="YYYY-MM or YYYY-MM-DD" required>
+    <small class="field-help">Month-only labels stay month-only. For example, 03/2028 becomes 2028-03.</small>
+    <label for="edit-manufacturing">Manufacturing date <span class="optional-label">Optional</span></label>
+    <input id="edit-manufacturing" name="manufacturing_date" type="text" value="{{ medicine.manufacturing_date or '' }}" placeholder="YYYY-MM or YYYY-MM-DD">
+    <label for="edit-batch">Batch number <span class="optional-label">Optional</span></label>
+    <input id="edit-batch" name="batch_number" type="text" maxlength="80" value="{{ medicine.batch_number or '' }}">
+    <label class="verification-check"><input type="checkbox" name="verification_confirmed" value="yes" required><span>I checked these updated details against the physical medicine packaging.</span></label>
+    <div class="form-actions"><button class="button button-primary" type="submit">Save verified changes <span aria-hidden="true">↗</span></button><a class="button button-secondary" href="{{ url_for('web.medicine_detail', medicine_id=medicine.id) }}">Cancel</a></div>
+  </form>
+</main>
+{% endblock %}

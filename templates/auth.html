@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Sign in · MediTrack{% endblock %}
+{% block body %}
+<main class="auth-shell">
+  <section class="auth-story">
+    <div class="eyebrow"><span class="eyebrow-mark"></span> A quieter kind of medicine cabinet</div>
+    <h1>Know what’s<br><em>still good.</em></h1>
+    <p class="auth-intro">Keep your medicines in one thoughtful place. Read the label, check each detail, and save it only when it matches what’s in your hand.</p>
+    <div class="trust-note"><span class="trust-icon">✓</span><span><strong>Your eyes make the final call.</strong><br>Nothing is added to your cabinet until you verify the printed information.</span></div>
+    <div class="auth-footnote">PRIVATE BY DEFAULT <span>·</span> BUILT FOR CAREFUL RECORDS</div>
+  </section>
+
+  <section class="auth-card" aria-labelledby="auth-heading">
+    <div class="auth-card-heading">
+      <span class="section-kicker">YOUR MEDICINE CABINET</span>
+      <h2 id="auth-heading">Come on in.</h2>
+      <p>Sign in or make a private account to begin.</p>
+    </div>
+    {% if not supabase_ready %}
+      <div class="notice notice-warning" role="status"><strong>Supabase needs connecting.</strong><br>The app is ready, but account access requires a Supabase project URL and public anon key in the protected project settings. See <a href="{{ url_for('static', filename='README-link.txt') }}">the project README</a> for setup instructions.</div>
+    {% endif %}
+    <div class="auth-tabs" role="tablist" aria-label="Account actions">
+      <button type="button" class="auth-tab is-active" data-auth-tab="login" role="tab" aria-selected="true">Sign in</button>
+      <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">Create account</button>
+    </div>
+    <form class="auth-form" data-auth-form="login" action="{{ url_for('web.login') }}" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label for="login-email">Email address</label>
+      <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required {% if not supabase_ready %}disabled{% endif %}>
+      <label for="login-password">Password</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required {% if not supabase_ready %}disabled{% endif %}>
+      <button class="button button-primary button-wide" type="submit" {% if not supabase_ready %}disabled{% endif %}>Sign in <span aria-hidden="true">↗</span></button>
+    </form>
+    <form class="auth-form is-hidden" data-auth-form="signup" action="{{ url_for('web.signup') }}" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <label for="signup-email">Email address</label>
+      <input id="signup-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required {% if not supabase_ready %}disabled{% endif %}>
+      <label for="signup-password">Create a password</label>
+      <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required {% if not supabase_ready %}disabled{% endif %}>
+      <button class="button button-primary button-wide" type="submit" {% if not supabase_ready %}disabled{% endif %}>Create account <span aria-hidden="true">↗</span></button>
+      <p class="form-caption">If email confirmation is enabled in Supabase, check your inbox before signing in.</p>
+    </form>
+    <p class="privacy-caption"><span class="lock-glyph">▣</span> Your cabinet is private to your account.</p>
+  </section>
+</main>
+{% endblock %}

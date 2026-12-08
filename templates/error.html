@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}A moment · MediTrack{% endblock %}
+{% block body %}
+<main class="error-page">
+  <p class="eyebrow" style="justify-content:center"><span class="eyebrow-mark"></span> A SMALL INTERRUPTION</p>
+  <h1>We couldn’t open this note.</h1>
+  <p>{{ message }}</p>
+  <a class="button button-primary" href="{% if current_user %}{{ url_for('web.dashboard') }}{% else %}{{ url_for('web.index') }}{% endif %}">Return to MediTrack <span aria-hidden="true">→</span></a>
+</main>
+{% endblock %}
