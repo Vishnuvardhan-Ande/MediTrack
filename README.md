@@ -1,4 +1,4 @@
-# MediTrack — Phase 1
+# MediTrack
 
 MediTrack is a Flask medicine-expiry tracker. It uses Supabase Auth for accounts, a private Supabase Storage bucket for verified package images, and a row-level-secured Supabase PostgreSQL table for verified medicine records. Google Gemini reads package photos and suggests clearly visible fields. Every suggestion remains subject to user review, and **explicit verification is required before a record can be saved**. No reminders, background jobs, or notifications are included.
 
