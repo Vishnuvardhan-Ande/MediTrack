@@ -217,6 +217,9 @@ def extract_medicine_info(image_bytes: bytes, mime_type: str) -> dict[str, Any]:
             len(image_bytes) / (1024 * 1024),
             mime_type,
         )
+        print("Gemini model:", model)
+        print("Gemini API key loaded:", bool(api_key))
+        print("Image size:", len(image_bytes), "bytes")
         response = requests.post(
             url,
             headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
