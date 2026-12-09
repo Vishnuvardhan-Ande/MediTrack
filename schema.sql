@@ -1,7 +1,3 @@
--- MediTrack Phase 1 Supabase setup.
--- Run the complete script in the Supabase SQL Editor for the intended project.
--- App requests use the signed-in user's access token and the public anon key; never use service_role.
-
 create table if not exists public.medicines (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
